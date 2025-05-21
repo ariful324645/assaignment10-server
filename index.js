@@ -1,16 +1,12 @@
-const express=require('express')
-const cors=require('cors')
-const app=express()
+const express = require("express");
+const cors = require("cors");
+const app = express();
 require("dotenv").config();
 const { MongoClient, ServerApiVersion } = require("mongodb");
 
-const port=process.env.PORT || 3000;
-app.use(cors())
-app.use(express.json())
-
-
-
-
+const port = process.env.PORT || 3000;
+app.use(cors());
+app.use(express.json());
 
 const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASSWORD}@cluster0.zpbsunl.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 
@@ -27,6 +23,27 @@ async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
+    const roommatesCollection = client.db("roommateDB").collection("roommates");
+
+    app.get("/roommates", async (req, res) => {
+      const result = await roommatesCollection.find().toArray();
+      res.send(result);
+    });
+
+    app.get("/top-six-roommate", async (req, res) => {
+      const result = await roommatesCollection
+        .find({ availability: "available" })
+        .limit(6)
+        .toArray();
+      res.send(result);
+    });
+
+    app.post("/roommates", async (req, res) => {
+      const newRoommate = req.body;
+      console.log(newRoommate);
+      const result = await roommatesCollection.insertOne(newRoommate);
+      res.send(result);
+    });
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log(
@@ -34,15 +51,14 @@ async function run() {
     );
   } finally {
     // Ensures that the client will close when you finish/error
-//     await client.close();
+    //     await client.close();
   }
 }
 run().catch(console.dir);
 
-
-app.get('/',(req,res)=>{
-                res.send('Roommate find server is running')
-})
-app.listen(port,()=>{
-                console.log(`Roommate finder is running on port: ${port}`);
-})
+app.get("/", (req, res) => {
+  res.send("Roommate find server is running");
+});
+app.listen(port, () => {
+  console.log(`Roommate finder is running on port: ${port}`);
+});
