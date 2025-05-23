@@ -61,6 +61,24 @@ async function run() {
       const result = await roommatesCollection.insertOne(newRoommate);
       res.send(result);
     });
+    app.put("/roommates/:id", async (req, res) => {
+      const id = req.params.id;
+      const filter = { _id: new ObjectId(id) };
+      const options = { upsert: true };
+      const updatedRoommate = req.body;
+
+      const updateDoc = {
+        $set: updatedRoommate,
+      };
+
+      const result = await roommatesCollection.updateOne(
+        filter,
+        updateDoc,
+        options
+      );
+      res.send(result);
+    });
+    
     app.delete("/roommates/:id", async (req, res) => {
       const id = req.params.id;
       const query = { _id: new ObjectId(id) };
