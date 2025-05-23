@@ -29,12 +29,24 @@ async function run() {
       const result = await roommatesCollection.find().toArray();
       res.send(result);
     });
-    app.get("/roommates/:id",async(req,res)=>{
+
+    app.get("/my-listing/:email", async (req, res) => {
+      const userEmail = req.params?.email;
+      // console.log(userEmail)
+      if (userEmail) {
+        const result = await roommatesCollection
+          .find({ email: userEmail })
+          .toArray();
+        res.send(result);
+      }
+    });
+
+    app.get("/roommates/:id", async (req, res) => {
       const id = req.params.id;
       const query = { _id: new ObjectId(id) };
       const result = await roommatesCollection.findOne(query);
       res.send(result);
-    })
+    });
     app.get("/top-six-roommate", async (req, res) => {
       const result = await roommatesCollection
         .find({ availability: "available" })
@@ -49,13 +61,12 @@ async function run() {
       const result = await roommatesCollection.insertOne(newRoommate);
       res.send(result);
     });
-    app.delete("/roommates/:id",async(req,res)=>{
-      const id=req.params.id;
-      const query={_id: new ObjectId(id)}
-      const result=await roommatesCollection.deleteOne(query)
-      res.send(result)
-
-    })
+    app.delete("/roommates/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await roommatesCollection.deleteOne(query);
+      res.send(result);
+    });
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log(
